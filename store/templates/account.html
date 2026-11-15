@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Your account | ForkMart{% endblock %}
+{% block content %}
+<h1>Your account</h1>
+<p data-testid="account-greeting">Signed in as <strong>{{ user.name }}</strong> ({{ user.email }})</p>
+
+<h2>Order history</h2>
+{% if orders %}
+<table class="cart-table" data-testid="order-history">
+  <caption class="sr-only">Your orders, newest first</caption>
+  <thead>
+    <tr>
+      <th scope="col">Order</th>
+      <th scope="col">Date</th>
+      <th scope="col">Status</th>
+      <th scope="col">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for order in orders %}
+    <tr data-testid="order-row">
+      <th scope="row"><a href="{{ url_for('web.order_detail', order_id=order.id) }}">{{ order.id }}</a></th>
+      <td>{{ order.created_at.strftime("%Y-%m-%d") }}</td>
+      <td>{{ order.status.value|capitalize }}</td>
+      <td>{{ order.quote.total|money }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p data-testid="no-orders">You have not placed any orders yet.</p>
+{% endif %}
+{% endblock %}

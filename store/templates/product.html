@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stock_class %}
+{% block title %}{{ product.name }} | ForkMart{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="{{ url_for('web.home') }}">Home</a></li>
+    <li><a href="{{ url_for('web.catalogue', category=product.category) }}">{{ product.category }}</a></li>
+    <li aria-current="page">{{ product.name }}</li>
+  </ol>
+</nav>
+
+<article class="product" data-testid="product-detail" data-product-id="{{ product.id }}"
+         data-product-name="{{ product.name }}">
+  <img class="product-image" src="{{ url_for('web.product_image', slug=product.slug) }}"
+       alt="{{ product.name }}" width="480" height="300">
+  <div class="product-info">
+    <h1>{{ product.name }}</h1>
+    <p class="card-meta">
+      <span role="img" aria-label="Rated {{ product.rating }} out of 5">&#9733; {{ product.rating }}</span>
+      <span>({{ product.review_count }} ratings)</span>
+    </p>
+    <p class="price price-large" data-testid="product-price">{{ product.price|money }}</p>
+    <p class="stock {{ stock_class(product) }}" data-testid="stock-label">{{ product.stock_label }}</p>
+    <p data-testid="product-description">{{ product.description }}</p>
+
+    <form class="add-form" data-testid="add-to-cart-form" novalidate>
+      <div class="field">
+        <label for="quantity">Quantity</label>
+        <input id="quantity" name="quantity" type="number" min="1" max="{{ max_qty }}" step="1" value="1"
+               inputmode="numeric" aria-describedby="quantity-error" {% if not product.in_stock %}disabled{% endif %}>
+      </div>
+      <button type="submit" class="button" {% if not product.in_stock %}disabled{% endif %}>
+        {%- if product.in_stock %}Add to cart{% else %}Out of stock{% endif -%}
+      </button>
+      <p class="field-error" id="quantity-error" role="alert" data-testid="quantity-error"></p>
+    </form>
+
+    <button type="button" class="button button-secondary" aria-pressed="false" data-testid="wishlist-toggle">Save to wishlist</button>
+  </div>
+</article>
+
+<section aria-labelledby="reviews-title" data-testid="reviews" aria-busy="true">
+  <h2 id="reviews-title">Customer reviews</h2>
+  <p data-testid="reviews-loading">Loading reviews&hellip;</p>
+  <p data-testid="reviews-summary" hidden></p>
+  <ul class="reviews" data-testid="reviews-list" hidden></ul>
+  <p data-testid="reviews-empty" hidden>No written reviews yet. Be the first to share your thoughts.</p>
+  <div data-testid="reviews-error" hidden>
+    <p class="form-alert" role="alert">Reviews are unavailable right now.</p>
+    <button type="button" class="button button-secondary" data-testid="reviews-retry">Try again</button>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/product.js') }}" defer></script>{% endblock %}

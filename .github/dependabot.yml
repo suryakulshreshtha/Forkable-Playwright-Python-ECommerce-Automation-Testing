@@ -1,0 +1,15 @@
+# Dependabot opens a pull request when a newer version of something this repository
+# depends on is released. Module 22 explains why that matters for a test suite.
+version: 2
+updates:
+  # The actions used in .github/workflows (checkout, setup-python, upload-artifact).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # The pinned packages in requirements.txt (Playwright, pytest, plugins, Flask, ruff).
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"

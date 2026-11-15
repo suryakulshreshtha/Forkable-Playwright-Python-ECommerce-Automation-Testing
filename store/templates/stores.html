@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Pickup points | ForkMart{% endblock %}
+{% block content %}
+<h1>Pickup points</h1>
+<p>Choose "Collect from store" at checkout and pick your order up free of charge.</p>
+
+<button type="button" class="button" data-testid="find-nearest">Find my nearest pickup point</button>
+<p class="panel" data-testid="nearest-store" role="status" hidden></p>
+
+<h2>All pickup points</h2>
+<ul class="store-list" data-testid="store-list">
+  {% for point in pickup_points %}
+  <li data-testid="store" data-name="{{ point.name }}" data-lat="{{ point.lat }}" data-lng="{{ point.lng }}">{{ point.name }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/stores.js') }}" defer></script>{% endblock %}

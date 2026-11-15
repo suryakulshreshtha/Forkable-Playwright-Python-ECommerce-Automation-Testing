@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure card payment</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">
+</head>
+<body class="frame-body">
+  {# This document is loaded inside an <iframe> on the checkout page, the way a
+     real payment provider's hosted card fields are. #}
+  <main>
+    <form class="card-form" data-testid="card-form" novalidate>
+      <div class="field">
+        <label for="card-number">Card number</label>
+        <input id="card-number" name="number" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="card-expiry">Expiry date</label>
+          <input id="card-expiry" name="expiry" autocomplete="cc-exp" placeholder="MM/YY">
+        </div>
+        <div class="field">
+          <label for="card-cvc">Security code</label>
+          <input id="card-cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123">
+        </div>
+      </div>
+      <div class="field">
+        <label for="card-name">Name on card</label>
+        <input id="card-name" name="name" autocomplete="cc-name">
+      </div>
+      <button type="submit" class="button">Authorise card</button>
+      <p class="form-alert" role="alert" data-testid="card-error" hidden></p>
+      <p class="form-message ok" role="status" data-testid="card-status" hidden></p>
+    </form>
+  </main>
+  <script src="{{ url_for('static', filename='js/card-frame.js') }}" defer></script>
+</body>
+</html>

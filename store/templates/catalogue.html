@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}All products | ForkMart{% endblock %}
+{% block content %}
+<h1>All products</h1>
+
+<form class="filters" role="search" aria-label="Product filters" data-testid="filters">
+  <div class="field">
+    <label for="search">Search products</label>
+    <input id="search" name="q" type="search" placeholder="Search by name or description" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="category">Category</label>
+    <select id="category" name="category">
+      <option value="">All categories</option>
+      {% for category in categories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort">
+      {% for code, label in sort_options.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field field-check">
+    <input id="in-stock" name="in_stock" type="checkbox">
+    <label for="in-stock">In stock only</label>
+  </div>
+  <button type="button" class="button button-secondary" data-testid="clear-filters">Clear filters</button>
+</form>
+
+<h2 class="sr-only">Results</h2>
+<p class="result-count" data-testid="result-count" role="status"></p>
+<ul class="grid" data-testid="product-grid" aria-label="Products" aria-busy="true"></ul>
+<p data-testid="no-results" hidden>No products match your search. Try a different word or clear the filters.</p>
+<p class="form-alert" role="alert" data-testid="catalogue-error" hidden></p>
+
+<nav class="pagination" aria-label="Pagination">
+  <button type="button" class="button button-secondary" data-testid="prev-page">Previous</button>
+  <span data-testid="page-status">Page 1 of 1</span>
+  <button type="button" class="button button-secondary" data-testid="next-page">Next</button>
+</nav>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/catalogue.js') }}" defer></script>{% endblock %}

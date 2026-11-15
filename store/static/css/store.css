@@ -1,0 +1,267 @@
+/* ForkMart styles. One file, no preprocessor.
+ *
+ * Colours are CSS custom properties so that the dark theme (used when the
+ * visitor's system prefers dark) only has to redefine the palette. Module 18
+ * tests both themes by emulating prefers-color-scheme.
+ */
+
+:root {
+  --bg: #ffffff;
+  --surface: #f3f4f6;
+  --text: #1f2933;
+  --muted: #4b5563;
+  --border: #9ca3af;
+  --primary: #1d4ed8;
+  --primary-text: #ffffff;
+  --link: #1d4ed8;
+  --danger: #b91c1c;
+  --ok-bg: #dcfce7;
+  --ok-text: #14532d;
+  --warn-bg: #ffedd5;
+  --warn-text: #7c2d12;
+  --error-bg: #fee2e2;
+  --error-text: #7f1d1d;
+  --focus: #b45309;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --text: #f1f5f9;
+    --muted: #cbd5e1;
+    --border: #64748b;
+    --primary: #1d4ed8;
+    --primary-text: #ffffff;
+    --link: #93c5fd;
+    --danger: #b91c1c;
+    --ok-bg: #14532d;
+    --ok-text: #dcfce7;
+    --warn-bg: #7c2d12;
+    --warn-text: #ffedd5;
+    --error-bg: #7f1d1d;
+    --error-text: #fee2e2;
+    --focus: #fbbf24;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The hidden attribute must always win. Without this rule, any class that sets
+   "display" (grid, flex ...) would silently un-hide an element marked hidden. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+a { color: var(--link); }
+h1 { font-size: 1.8rem; margin: 1rem 0; }
+h2 { font-size: 1.3rem; margin: 1.5rem 0 0.75rem; }
+h3 { font-size: 1.05rem; margin: 0.5rem 0 0.25rem; }
+code { background: var(--surface); padding: 0.1rem 0.3rem; border-radius: 4px; }
+address { font-style: normal; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
+.small, .hint { font-size: 0.9rem; color: var(--muted); }
+.hint { margin: 0.25rem 0 0; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 1rem; top: 1rem; background: var(--bg); padding: 0.5rem; z-index: 50; }
+
+/* ---- Cookie notice: part of the page flow, so it never covers content ---- */
+.notice {
+  display: flex; gap: 1rem; align-items: center; justify-content: center;
+  background: var(--surface); padding: 0.5rem 1rem; font-size: 0.9rem;
+}
+.notice p { margin: 0; }
+
+/* ---- Header and navigation ---- */
+.site-header { border-bottom: 1px solid var(--border); }
+.header-row { display: flex; align-items: center; gap: 1.5rem; min-height: 3.5rem; }
+.brand { font-weight: 700; font-size: 1.3rem; text-decoration: none; color: var(--text); }
+.site-nav { margin-left: auto; }
+.site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.25rem; align-items: center; }
+.site-nav a { text-decoration: none; }
+.site-nav a:hover { text-decoration: underline; }
+.site-header .nav-toggle { display: none; margin-left: auto; }
+
+.has-menu { position: relative; }
+.submenu {
+  display: none !important; position: absolute; top: 100%; left: 0; z-index: 20; min-width: 12rem;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 0.75rem !important;
+}
+.has-menu:hover .submenu, .has-menu:focus-within .submenu { display: block !important; }
+.submenu li { padding: 0.25rem 0; }
+
+.badge {
+  display: inline-block; min-width: 1.5rem; padding: 0 0.4rem; border-radius: 999px;
+  background: var(--primary); color: var(--primary-text); text-align: center; font-size: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .site-header .nav-toggle { display: inline-block; }
+  .header-row { flex-wrap: wrap; }
+  .site-nav { display: none; width: 100%; margin: 0 0 0.75rem; }
+  .site-nav.open { display: block; }
+  .site-nav ul { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .submenu { position: static; border: 0; padding: 0 0 0 1rem !important; }
+}
+
+/* ---- Buttons and form controls ---- */
+.button, .nav-toggle {
+  display: inline-block; cursor: pointer; text-decoration: none; font: inherit; font-weight: 600;
+  padding: 0.55rem 1rem; border-radius: 6px; border: 2px solid var(--primary);
+  background: var(--primary); color: var(--primary-text);
+}
+.button-secondary, .nav-toggle { background: var(--bg); color: var(--text); border-color: var(--border); }
+.button-danger { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+.button-small { padding: 0.2rem 0.6rem; }
+.button-large { font-size: 1.1rem; padding: 0.75rem 1.5rem; }
+.button:disabled { cursor: not-allowed; background: var(--surface); color: var(--muted); border-color: var(--border); }
+.link-button {
+  background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
+  color: var(--link); text-decoration: underline;
+}
+
+input, select, textarea {
+  font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; max-width: 100%;
+}
+input[type="checkbox"], input[type="radio"] { width: 1.1rem; height: 1.1rem; }
+input[aria-invalid="true"], select[aria-invalid="true"] { border: 2px solid var(--danger); }
+label { font-weight: 600; }
+fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0 0 1rem; padding: 1rem; }
+legend { font-weight: 700; padding: 0 0.4rem; }
+
+.field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.9rem; }
+.field input:not([type="checkbox"]), .field select, .field textarea { width: 100%; }
+.field-check { flex-direction: row; align-items: center; gap: 0.5rem; }
+.field-row { display: flex; gap: 1rem; }
+.field-row .field { flex: 1; }
+.field-error { color: var(--error-text); background: var(--error-bg); margin: 0; padding: 0 0.4rem; border-radius: 4px; }
+.field-error:empty { display: none; }
+.inline { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.form-card { max-width: 30rem; }
+
+.form-alert, .flash, .panel { padding: 0.75rem 1rem; border-radius: 6px; margin: 0.75rem 0; }
+.form-alert { background: var(--error-bg); color: var(--error-text); }
+.flash, .panel { background: var(--ok-bg); color: var(--ok-text); }
+.panel a { color: inherit; }
+.form-message { margin: 0.4rem 0 0; min-height: 1.5rem; }
+.form-message.ok, .payment-status.ok { color: var(--ok-text); background: var(--ok-bg); padding: 0 0.4rem; border-radius: 4px; }
+.form-message.error { color: var(--error-text); background: var(--error-bg); padding: 0 0.4rem; border-radius: 4px; }
+
+/* ---- Home ---- */
+.hero { background: var(--surface); border-radius: 10px; padding: 2rem; margin-top: 1rem; }
+.hero h1 { margin-top: 0; }
+.flash-offer { border: 2px dashed var(--border); border-radius: 8px; padding: 0 1rem; margin: 1rem 0; }
+
+/* ---- Product tiles ---- */
+.grid {
+  list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.card { border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; display: flex; flex-direction: column; }
+.card img, .product-image { width: 100%; height: auto; border-radius: 8px; display: block; }
+.card-link { text-decoration: none; color: var(--text); }
+.card-link:hover .card-title { text-decoration: underline; }
+.card-meta { color: var(--muted); font-size: 0.9rem; margin: 0.1rem 0; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.price { font-weight: 700; margin: 0.25rem 0; }
+.price-large { font-size: 1.5rem; }
+.card .button { margin-top: auto; }
+
+.stock { display: inline-block; align-self: flex-start; font-size: 0.85rem; padding: 0.05rem 0.5rem; border-radius: 999px; margin: 0.25rem 0 0.6rem; }
+.stock-in { background: var(--ok-bg); color: var(--ok-text); }
+.stock-low { background: var(--warn-bg); color: var(--warn-text); }
+.stock-out { background: var(--error-bg); color: var(--error-text); }
+
+/* ---- Catalogue ---- */
+.filters { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.5rem; }
+.filters .field { margin-bottom: 0; }
+.filters .field:first-child { flex: 1 1 16rem; }
+.grid[aria-busy="true"] { opacity: 0.55; }
+.pagination { display: flex; gap: 1rem; align-items: center; justify-content: center; margin: 1.5rem 0; }
+
+/* ---- Product page ---- */
+.breadcrumb ol { list-style: none; padding: 0; margin: 1rem 0; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.breadcrumb li + li::before { content: "/"; margin-right: 0.5rem; color: var(--muted); }
+.product { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+.product-info h1 { margin-top: 0; }
+.add-form { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; margin: 1rem 0; }
+.add-form .field { margin: 0; width: 6.5rem; }
+.add-form .field-error { flex-basis: 100%; }
+.reviews { list-style: none; padding: 0; }
+.review { border-top: 1px solid var(--border); padding: 0.5rem 0; }
+.review p { margin: 0.2rem 0; }
+
+/* ---- Cart, checkout, orders ---- */
+.cart-layout, .checkout-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.cart-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+.cart-table th, .cart-table td { text-align: left; padding: 0.6rem 0.4rem; border-bottom: 1px solid var(--border); }
+.stepper { display: inline-flex; gap: 0.25rem; align-items: center; }
+.stepper input { width: 4rem; text-align: center; }
+.stepper button { width: 2.2rem; height: 2.2rem; font: inherit; cursor: pointer; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+.stepper button:disabled { cursor: not-allowed; color: var(--muted); }
+
+.summary { background: var(--surface); border-radius: 10px; padding: 1rem; }
+.summary h2 { margin-top: 0; }
+.summary dl { margin: 0; }
+.summary dl > div { display: flex; justify-content: space-between; padding: 0.3rem 0; }
+.summary dd { margin: 0; font-variant-numeric: tabular-nums; }
+.summary .total { border-top: 2px solid var(--border); margin-top: 0.4rem; font-weight: 700; font-size: 1.1rem; }
+.summary-lines { list-style: none; padding: 0; margin: 0 0 0.75rem; }
+.summary-lines li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; }
+.promo { margin-bottom: 1rem; }
+
+.choice { display: flex; gap: 0.6rem; align-items: center; padding: 0.4rem 0; font-weight: 400; }
+.choice-price { margin-left: auto; font-weight: 700; }
+.card-frame { width: 100%; height: 25rem; border: 1px solid var(--border); border-radius: 8px; }
+.or { text-align: center; color: var(--muted); margin: 0.5rem 0; }
+.frame-body { padding: 1rem; }
+.frame-body main { max-width: 26rem; }
+.wallet h1 { margin-top: 0; }
+
+.status { padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--ok-bg); color: var(--ok-text); }
+.status-cancelled, .status-returned { background: var(--error-bg); color: var(--error-text); }
+.order-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+.actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem; }
+.store-list li { padding: 0.2rem 0; }
+
+@media (max-width: 720px) {
+  .product, .cart-layout, .checkout-layout, .order-columns { grid-template-columns: minmax(0, 1fr); }
+  .cart-table th, .cart-table td { padding: 0.4rem 0.2rem; font-size: 0.9rem; }
+}
+
+/* ---- Footer ---- */
+.site-footer { margin-top: 3rem; padding: 1.5rem 0 2rem; background: var(--surface); }
+.newsletter h2 { margin-top: 0; }
+.newsletter label { display: block; margin-bottom: 0.25rem; }
+
+/* ---- Toasts: corner messages. pointer-events:none lets clicks pass through
+   to whatever is underneath, so a toast can never block a button. ---- */
+.toasts { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: 0.5rem; z-index: 40; pointer-events: none; }
+.toast {
+  display: flex; gap: 0.75rem; align-items: center; padding: 0.6rem 0.9rem; border-radius: 8px;
+  background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-text); max-width: 22rem;
+}
+.toast-error { background: var(--error-bg); color: var(--error-text); border-color: var(--error-text); }
+.toast button { pointer-events: auto; background: none; border: 0; font-size: 1.2rem; cursor: pointer; color: inherit; }
+
+/* ---- Promo pop-up: a real overlay that does block the page ---- */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 23, 42, 0.6);
+}
+.modal { background: var(--bg); color: var(--text); border-radius: 10px; padding: 1.5rem; max-width: 24rem; }
+.modal h2 { margin-top: 0; }

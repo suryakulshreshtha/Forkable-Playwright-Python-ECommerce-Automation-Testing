@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Page not found | ForkMart{% endblock %}
+{% block content %}
+<h1>Page not found</h1>
+<p>We could not find the page you were looking for.</p>
+<a class="button" href="{{ url_for('web.home') }}">Back to the home page</a>
+{% endblock %}

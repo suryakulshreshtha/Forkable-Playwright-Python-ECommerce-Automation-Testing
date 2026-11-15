@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ForkMart{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231d4ed8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="notice" role="region" aria-label="Cookie notice" data-testid="cookie-notice" hidden>
+    <p>ForkMart uses one essential cookie to remember your cart.</p>
+    <button type="button" class="button button-small" data-testid="cookie-dismiss">Got it</button>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="{{ url_for('web.home') }}">ForkMart</a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li class="has-menu">
+            <a href="{{ url_for('web.catalogue') }}">Shop</a>
+            <ul class="submenu" aria-label="Categories">
+              {% for category in categories %}
+              <li><a href="{{ url_for('web.catalogue', category=category) }}">{{ category }}</a></li>
+              {% endfor %}
+            </ul>
+          </li>
+          <li><a href="{{ url_for('web.stores') }}">Pickup points</a></li>
+          <li><a href="{{ url_for('web.support') }}">Support</a></li>
+          {% if user %}
+          <li><a href="{{ url_for('web.account') }}">Account</a></li>
+          <li>
+            <form method="post" action="{{ url_for('web.logout') }}">
+              <button type="submit" class="link-button">Sign out</button>
+            </form>
+          </li>
+          {% else %}
+          <li><a href="{{ url_for('web.login') }}">Sign in</a></li>
+          <li><a href="{{ url_for('web.register') }}">Create account</a></li>
+          {% endif %}
+          <li>
+            <a class="cart-link" href="{{ url_for('web.cart') }}" data-testid="cart-link"
+               aria-label="Cart, {{ cart_count }} item{{ '' if cart_count == 1 else 's' }}">
+              Cart <span class="badge" data-testid="cart-count">{{ cart_count }}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    {% for message in get_flashed_messages() %}
+    <p class="flash" role="status" data-testid="flash">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <form class="newsletter" data-testid="newsletter-form" novalidate>
+        <h2>Product news, once a month</h2>
+        {# SEEDED DEFECT "a11y-label" removes the label and the placeholder. #}
+        {% if label_newsletter %}<label for="newsletter-email">Newsletter email</label>{% endif %}
+        <div class="inline">
+          <input id="newsletter-email" name="email" type="email" autocomplete="email"
+                 {% if label_newsletter %}placeholder="you@example.com"{% endif %}>
+          <button type="submit" class="button button-secondary">Subscribe</button>
+        </div>
+        <p class="form-message" data-testid="newsletter-message" role="status"></p>
+      </form>
+      <p class="small">ForkMart is a fictional store built for practising test automation. Nothing here is for sale.</p>
+    </div>
+  </footer>
+
+  <div id="toasts" class="toasts"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

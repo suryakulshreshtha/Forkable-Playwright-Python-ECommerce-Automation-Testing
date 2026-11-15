@@ -1,0 +1,57 @@
+# Project configuration. One file configures pytest (the test runner) and
+# ruff (the linter and formatter). Module 05 and Module 21 explain every line.
+
+[project]
+name = "forkable-playwright-python-ecommerce-automation-testing"
+version = "1.0.0"
+description = "A self-contained course in QA and test automation for e-commerce with Python and Playwright."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+# Where `pytest` looks when you give it no path.
+testpaths = ["tests"]
+# Lets tests and conftest.py import `framework` and `store` without installing them.
+pythonpath = ["."]
+addopts = [
+    "--import-mode=importlib",          # two test files may share a name in different folders
+    "-ra",                              # after the run, list every test that did not simply pass
+    "--strict-markers",                 # a misspelt @pytest.mark.smok is an error, not a silent no-op
+    "--strict-config",                  # so is a misspelt option in this file
+    "--tracing=retain-on-failure",      # keep a Playwright trace for failed tests only
+    "--screenshot=only-on-failure",     # and a screenshot
+    "--output=test-results",            # where those artefacts are written
+]
+markers = [
+    "unit: needs neither a browser nor the store (added automatically)",
+    "api: talks to the store over HTTP, no browser (added automatically)",
+    "ui: drives a real browser (added automatically)",
+    "smoke: the handful of checks that must pass before anything else is worth running",
+    "regression: the full safety net, run before every release",
+    "slow: takes noticeably longer than a typical test",
+    "a11y: accessibility checks",
+    "visual: compares screenshots with approved baselines",
+]
+# Fail on anything pytest would otherwise only warn about, so warnings cannot pile up.
+filterwarnings = ["error"]
+# Plain, readable test ids for parametrised tests that use non-ASCII characters.
+console_output_style = "progress"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# exercises/broken must stay broken. Markdown is excluded because this ruff version also
+# reformats Python code blocks inside .md files, and lesson snippets are laid out for reading
+# (aligned comments, deliberately "bad" examples), not for the formatter.
+extend-exclude = ["exercises/broken", "*.md"]
+
+[tool.ruff.lint]
+# E/W: style, F: real errors (unused imports, undefined names), I: import order,
+# B: likely bugs, UP: outdated syntax, SIM: needless complexity, PT: pytest style.
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+# The Python-essentials lesson shows some things the long way round on purpose.
+"tests/m04_python_essentials/*" = ["SIM", "UP", "B"]

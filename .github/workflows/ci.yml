@@ -1,0 +1,147 @@
+# Continuous integration for the course repository. Module 22 explains every line.
+#
+#   every push to main and every pull request:  lint, the fast tier, the browser tests in Chromium
+#   every night (and on demand):                 + Firefox and WebKit, + macOS and Windows,
+#                                                + the defect matrix ("does the suite have teeth?")
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # 03:17 UTC every day. An odd minute on purpose: many projects schedule on the hour
+    # and GitHub's queue is busiest then, which can delay the run.
+    - cron: "17 3 * * *"
+  workflow_dispatch: # the "Run workflow" button in the Actions tab
+
+# The workflow only ever reads the repository. Anything it may do beyond that must be
+# granted here, by name. (Least privilege.)
+permissions:
+  contents: read
+
+# A newer push to the same branch makes an older, still-running run pointless: cancel it.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The version the course was verified with. pyproject.toml allows 3.11 and newer, but
+  # only this one has actually been run.
+  PYTHON_VERSION: "3.13"
+  PYTHONUNBUFFERED: "1" # show output as it happens, not when the buffer fills
+
+jobs:
+  # ---------------------------------------------------------------- 1. lint
+  lint:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip # reuse downloaded packages between runs, keyed on requirements.txt
+      - name: Install the pinned dependencies
+        run: python -m pip install -r requirements.txt
+      - run: ruff check .
+      - run: ruff format --check .
+
+  # ---------------------------------------------------------------- 2. fast tier
+  fast:
+    name: Fast tier (unit and API, no browser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Run unit and API tests
+        run: pytest -m "unit or api" -n auto -rR --junitxml=report-fast.xml
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }} # keep the evidence of a failed run too
+        with:
+          name: fast-tier-report
+          path: report-fast.xml
+          retention-days: 14
+
+  # ---------------------------------------------------------------- 3. browser tests
+  ui:
+    name: Browser tests (${{ matrix.browser }})
+    needs: [lint, fast] # do not start browsers if the cheap checks already failed
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false # one browser failing must not hide the result of the others
+      matrix:
+        # One browser on pushes and pull requests; all three at night.
+        browser: ${{ github.event_name == 'schedule' && fromJSON('["chromium", "firefox", "webkit"]') || fromJSON('["chromium"]') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Install the browser and its system libraries
+        run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Run the browser tests
+        # One retry, only for timeouts (which can be transient), and every retry is listed (-rR).
+        run: >
+          pytest -m ui -n auto
+          --browser ${{ matrix.browser }}
+          --reruns 1 --only-rerun TimeoutError -rR
+          --junitxml=report-${{ matrix.browser }}.xml
+          --html=report-${{ matrix.browser }}.html --self-contained-html
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-${{ matrix.browser }}
+          path: |
+            report-${{ matrix.browser }}.xml
+            report-${{ matrix.browser }}.html
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ---------------------------------------------------------------- 4. other operating systems
+  portability:
+    name: Fast tier on ${{ matrix.os }}
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: pytest -m "unit or api" -n auto -rR
+
+  # ---------------------------------------------------------------- 5. does the suite have teeth?
+  defect-matrix:
+    name: Defect matrix (Module 20)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: [ui]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Switch each seeded defect on in turn; every one must make a test fail
+        run: python scripts/defect_matrix.py --full -- -n auto

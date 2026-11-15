@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Your cart | ForkMart{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+
+{# aria-busy is "true" whenever the cart is being fetched or changed. #}
+<div data-testid="cart" aria-busy="true">
+<p data-testid="cart-loading">Loading your cart&hellip;</p>
+
+<div data-testid="cart-empty" hidden>
+  <p>Your cart is empty.</p>
+  <a class="button" href="{{ url_for('web.catalogue') }}">Continue shopping</a>
+</div>
+
+<div class="cart-layout" data-testid="cart-content" hidden>
+  <div>
+    <p class="form-alert" role="alert" data-testid="cart-error" hidden></p>
+    <table class="cart-table">
+      <caption class="sr-only">Items in your cart</caption>
+      <thead>
+        <tr>
+          <th scope="col">Product</th>
+          <th scope="col">Unit price</th>
+          <th scope="col">Quantity</th>
+          <th scope="col">Line total</th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody data-testid="cart-lines"></tbody>
+    </table>
+    <button type="button" class="button button-secondary" data-testid="empty-cart">Empty cart</button>
+  </div>
+
+  <div class="cart-side">
+    <form class="promo" data-testid="promo-form" novalidate>
+      <label for="promo-code">Promo code</label>
+      <div class="inline">
+        <input id="promo-code" name="code" autocomplete="off" aria-describedby="promo-message">
+        <button type="submit" class="button button-secondary">Apply</button>
+      </div>
+      <p class="form-message" id="promo-message" data-testid="promo-message" role="status"></p>
+      <button type="button" class="link-button" data-testid="remove-promo" hidden>Remove promo code</button>
+    </form>
+
+    <section class="summary" aria-labelledby="summary-title" data-testid="order-summary">
+      <h2 id="summary-title">Order summary</h2>
+      <dl>
+        <div><dt>Subtotal</dt><dd data-testid="subtotal"></dd></div>
+        <div data-testid="discount-row" hidden><dt>Discount</dt><dd data-testid="discount"></dd></div>
+        <div><dt>Standard delivery</dt><dd data-testid="shipping"></dd></div>
+        <div class="total"><dt>Estimated total</dt><dd data-testid="total"></dd></div>
+      </dl>
+      <p class="small">Tax is calculated at checkout.</p>
+      <p class="small" data-testid="free-shipping-note"></p>
+      <a class="button" href="{{ url_for('web.checkout') }}">Proceed to checkout</a>
+    </section>
+  </div>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>{% endblock %}

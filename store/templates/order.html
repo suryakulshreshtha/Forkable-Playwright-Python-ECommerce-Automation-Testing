@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.id }} | ForkMart{% endblock %}
+{% block content %}
+<h1>Order <span data-testid="order-id">{{ order.id }}</span></h1>
+
+<p>
+  Status:
+  <strong class="status status-{{ order.status.value }}" data-testid="order-status">{{ order.status.value|capitalize }}</strong>
+</p>
+<p data-testid="order-confirmation">
+  Thank you, {{ order.full_name }}. We have sent a confirmation to {{ order.email }}.
+</p>
+<p>
+  Placed on
+  <time data-testid="order-date" datetime="{{ order.created_at.isoformat() }}">{{ order.created_at.strftime("%Y-%m-%d %H:%M") }} UTC</time>
+</p>
+
+<table class="cart-table">
+  <caption class="sr-only">Items in this order</caption>
+  <thead>
+    <tr>
+      <th scope="col">Product</th>
+      <th scope="col">Unit price</th>
+      <th scope="col">Quantity</th>
+      <th scope="col">Line total</th>
+    </tr>
+  </thead>
+  <tbody data-testid="order-lines">
+    {% for item in order.items %}
+    <tr data-testid="order-line">
+      <th scope="row">{{ item.name }}</th>
+      <td>${{ item.unit_price }}</td>
+      <td>{{ item.quantity }}</td>
+      <td>${{ item.line_total }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="order-columns">
+  <section class="summary" aria-labelledby="totals-title" data-testid="order-summary">
+    <h2 id="totals-title">Totals</h2>
+    <dl>
+      <div><dt>Subtotal</dt><dd data-testid="subtotal">{{ order.quote.subtotal|money }}</dd></div>
+      {% if order.quote.discount %}
+      <div><dt>Discount ({{ order.quote.promo_code }})</dt><dd data-testid="discount">-{{ order.quote.discount|money }}</dd></div>
+      {% endif %}
+      <div><dt>Delivery</dt><dd data-testid="shipping">{% if order.quote.shipping %}{{ order.quote.shipping|money }}{% else %}Free{% endif %}</dd></div>
+      <div><dt>Tax</dt><dd data-testid="tax">{{ order.quote.tax|money }}</dd></div>
+      <div class="total"><dt>Total</dt><dd data-testid="total">{{ order.quote.total|money }}</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="delivery-title">
+    <h2 id="delivery-title">Delivery</h2>
+    <address data-testid="delivery-address">
+      {{ order.full_name }}<br>
+      {{ order.address.line1 }}<br>
+      {{ order.address.city }} {{ order.address.postcode }}<br>
+      {{ order.address.country_name }}
+    </address>
+    <p data-testid="delivery-method">{{ delivery_label }}</p>
+    <h2>Payment</h2>
+    <p data-testid="payment-method">{{ order.payment.label }}</p>
+  </section>
+</div>
+
+<p class="actions">
+  <a class="button button-secondary" href="{{ url_for('web.order_invoice', order_id=order.id) }}"
+     data-testid="download-invoice">Download invoice</a>
+  {% if can_cancel %}
+  <button type="button" class="button button-danger" data-testid="cancel-order" data-order-id="{{ order.id }}">Cancel order</button>
+  {% endif %}
+  <a href="{{ url_for('web.catalogue') }}">Continue shopping</a>
+</p>
+<p class="form-alert" role="alert" data-testid="order-error" hidden></p>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/order.js') }}" defer></script>{% endblock %}

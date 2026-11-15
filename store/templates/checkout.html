@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Checkout | ForkMart{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+
+<div class="checkout-layout">
+  <form class="checkout-form" data-testid="checkout-form" novalidate>
+    <p class="form-alert" role="alert" data-testid="checkout-error" hidden></p>
+
+    <fieldset>
+      <legend>Contact</legend>
+      {{ field("email", "Email address", type="email", value=user.email if user else "", autocomplete="email") }}
+    </fieldset>
+
+    <fieldset>
+      <legend>Delivery address</legend>
+      {{ field("full_name", "Full name", value=user.name if user else "", autocomplete="name") }}
+      {{ field("address_line1", "Street address", autocomplete="address-line1") }}
+      {{ field("city", "Town or city", autocomplete="address-level2") }}
+      {{ field("postcode", "Postcode", autocomplete="postal-code") }}
+      <div class="field">
+        <label for="country">Country</label>
+        <select id="country" name="country" autocomplete="country" aria-describedby="country-error">
+          <option value="">Choose a country</option>
+          {% for code, name in countries.items() %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+        </select>
+        <p class="field-error" id="country-error" data-testid="country-error"></p>
+      </div>
+    </fieldset>
+
+    <fieldset data-testid="delivery-methods">
+      <legend>Delivery method</legend>
+      {% for code, method in shipping_methods.items() %}
+      <label class="choice">
+        <input type="radio" name="shipping_method" value="{{ code }}" {% if loop.first %}checked{% endif %}>
+        <span>{{ method[0] }}</span>
+        <span class="choice-price" data-testid="delivery-price-{{ code }}">{{ method[1]|money }}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+
+    <fieldset>
+      <legend>Payment</legend>
+      <p class="payment-status" data-testid="payment-status" role="status">No payment method authorised yet.</p>
+      <iframe class="card-frame" title="Secure card payment" src="{{ url_for('web.card_frame') }}"
+              data-testid="card-frame"></iframe>
+      <p class="or">or</p>
+      <button type="button" class="button button-secondary" data-testid="wallet-button">Pay with ForkPay</button>
+      <input type="hidden" name="payment_token" value="">
+    </fieldset>
+
+    <button type="submit" class="button button-large">Place order</button>
+  </form>
+
+  <aside class="summary" aria-labelledby="summary-title" data-testid="order-summary" aria-busy="true">
+    <h2 id="summary-title">Order summary</h2>
+    <ul class="summary-lines" data-testid="summary-lines"></ul>
+    <dl>
+      <div><dt>Subtotal</dt><dd data-testid="subtotal"></dd></div>
+      <div data-testid="discount-row" hidden><dt>Discount</dt><dd data-testid="discount"></dd></div>
+      <div><dt>Delivery</dt><dd data-testid="shipping"></dd></div>
+      <div><dt>Tax</dt><dd data-testid="tax"></dd></div>
+      <div class="total"><dt>Total</dt><dd data-testid="total"></dd></div>
+    </dl>
+    <p class="small" data-testid="promo-note"></p>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/checkout.js') }}" defer></script>{% endblock %}

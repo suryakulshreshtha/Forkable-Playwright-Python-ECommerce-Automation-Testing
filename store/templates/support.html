@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Support | ForkMart{% endblock %}
+{% block content %}
+<h1>Contact support</h1>
+
+{% if ticket %}
+<div class="panel" role="status" data-testid="ticket-confirmation">
+  <h2>Message sent</h2>
+  <p>Thanks, {{ ticket.name }}. Your ticket number is <strong data-testid="ticket-id">{{ ticket.id }}</strong>.</p>
+  <p>Topic: <span data-testid="ticket-topic">{{ ticket.topic }}</span></p>
+  {% if ticket.attachment %}
+  <p data-testid="ticket-attachment">Attachment: {{ ticket.attachment.name }} ({{ "{:,}".format(ticket.attachment.size) }} bytes)</p>
+  {% endif %}
+  <p><a href="{{ url_for('web.support') }}">Send another message</a></p>
+</div>
+{% else %}
+{% if errors %}<p class="form-alert" role="alert" data-testid="support-error">Please correct the highlighted fields.</p>{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="form-card" data-testid="support-form" novalidate>
+  <div class="field">
+    <label for="name">Your name</label>
+    <input id="name" name="name" autocomplete="name" value="{{ form.name }}" aria-describedby="name-error">
+    <p class="field-error" id="name-error" data-testid="name-error">{{ errors.name }}</p>
+  </div>
+  <div class="field">
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" autocomplete="email" value="{{ form.email }}" aria-describedby="email-error">
+    <p class="field-error" id="email-error" data-testid="email-error">{{ errors.email }}</p>
+  </div>
+  <div class="field">
+    <label for="topic">Topic</label>
+    <select id="topic" name="topic" aria-describedby="topic-error">
+      <option value="">Choose a topic</option>
+      {% for topic in topics %}<option value="{{ topic }}" {% if form.topic == topic %}selected{% endif %}>{{ topic }}</option>{% endfor %}
+    </select>
+    <p class="field-error" id="topic-error" data-testid="topic-error">{{ errors.topic }}</p>
+  </div>
+  <div class="field">
+    <label for="order_id">Order number (optional)</label>
+    <input id="order_id" name="order_id" value="{{ form.order_id }}" placeholder="FM-100001">
+  </div>
+  <div class="field">
+    <label for="message">How can we help?</label>
+    <textarea id="message" name="message" rows="5" aria-describedby="message-error">{{ form.message }}</textarea>
+    <p class="field-error" id="message-error" data-testid="message-error">{{ errors.message }}</p>
+  </div>
+  <div class="field">
+    <label for="attachment">Attachment (optional)</label>
+    <input id="attachment" name="attachment" type="file" accept=".png,.jpg,.jpeg,.pdf" aria-describedby="attachment-hint attachment-error">
+    <p class="hint" id="attachment-hint">PNG, JPG or PDF, up to 1 MB.</p>
+    <p class="field-error" id="attachment-error" data-testid="attachment-error">{{ errors.attachment }}</p>
+  </div>
+  <button type="submit" class="button">Send message</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+# Files that must not be copied into the image: they are large, generated or private.
+.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+test-results
+report*.html
+report*.xml
+scratch
+.env
+playwright/.auth

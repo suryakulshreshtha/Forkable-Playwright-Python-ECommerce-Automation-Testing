@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ForkPay | Approve payment</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">
+</head>
+<body class="frame-body">
+  {# The checkout page opens this document in a pop-up window. #}
+  <main class="wallet">
+    <h1>ForkPay</h1>
+    <p>Approve a payment of <strong data-testid="wallet-amount">{{ total|money }}</strong> to ForkMart?</p>
+    <div class="inline">
+      <button type="button" class="button" data-testid="wallet-approve">Approve payment</button>
+      <button type="button" class="button button-secondary" data-testid="wallet-cancel">Cancel</button>
+    </div>
+    <p class="form-alert" role="alert" data-testid="wallet-error" hidden></p>
+  </main>
+  <script src="{{ url_for('static', filename='js/wallet.js') }}" defer></script>
+</body>
+</html>

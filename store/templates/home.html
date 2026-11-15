@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+{% block title %}ForkMart | Everyday goods for curious testers{% endblock %}
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title">Everyday goods for curious testers</h1>
+  <p>Fourteen products, four categories and a checkout you are encouraged to break.</p>
+  <a class="button" href="{{ url_for('web.catalogue') }}">Browse all products</a>
+</section>
+
+<section class="flash-offer" aria-label="Flash offer" data-testid="flash-offer">
+  <p>
+    <strong>Flash offer:</strong> free standard delivery with code <code>FREESHIP</code>.
+    <span data-testid="flash-status">Ends in <span role="timer" data-testid="flash-countdown">10:00</span></span>
+  </p>
+</section>
+
+<section aria-labelledby="featured-title">
+  <h2 id="featured-title">Featured products</h2>
+  <ul class="grid" data-testid="featured-products">
+    {% for product in featured %}{{ product_card(product) }}{% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="recommendations-title" data-testid="recommendations" aria-busy="true">
+  <h2 id="recommendations-title">Top rated right now</h2>
+  <p data-testid="recommendations-loading">Loading recommendations&hellip;</p>
+  <ul class="grid" data-testid="recommendations-list" hidden></ul>
+  <p role="alert" data-testid="recommendations-error" hidden>Recommendations are unavailable right now.</p>
+</section>
+
+<div class="modal-backdrop" data-testid="promo-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="promo-title">
+    <h2 id="promo-title">10% off your first order</h2>
+    <p>Use code <code>WELCOME10</code> in your cart.</p>
+    <button type="button" class="button" data-testid="promo-close">No thanks</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>{% endblock %}

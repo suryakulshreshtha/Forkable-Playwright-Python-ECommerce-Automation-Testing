@@ -1,0 +1,35 @@
+{# Reusable template fragments. #}
+
+{% macro stock_class(product) -%}
+{%- if product.stock <= 0 %}stock-out{% elif product.stock <= 5 %}stock-low{% else %}stock-in{% endif -%}
+{%- endmacro %}
+
+{# One product tile. static/js/app.js builds the same markup for client-rendered lists. #}
+{% macro product_card(product) %}
+<li class="card" data-testid="product-card" data-product-id="{{ product.id }}">
+  <a class="card-link" href="{{ url_for('web.product_detail', slug=product.slug) }}">
+    <img src="{{ url_for('web.product_image', slug=product.slug) }}" alt="" width="320" height="200">
+    <h3 class="card-title" data-testid="product-name">{{ product.name }}</h3>
+  </a>
+  <p class="card-meta">
+    <span data-testid="product-category">{{ product.category }}</span>
+    <span role="img" aria-label="Rated {{ product.rating }} out of 5">&#9733; {{ product.rating }}</span>
+  </p>
+  <p class="price" data-testid="product-price">{{ product.price|money }}</p>
+  <p class="stock {{ stock_class(product) }}" data-testid="stock-label">{{ product.stock_label }}</p>
+  <button type="button" class="button" data-add-to-cart data-product-id="{{ product.id }}"
+          data-product-name="{{ product.name }}" aria-label="Add {{ product.name }} to cart"
+          {% if not product.in_stock %}disabled{% endif %}>Add to cart</button>
+</li>
+{% endmacro %}
+
+{# A labelled text input with a place for its validation message. #}
+{% macro field(name, label, type="text", value="", autocomplete="off", hint="") %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}"
+         autocomplete="{{ autocomplete }}" aria-describedby="{{ name }}-error{% if hint %} {{ name }}-hint{% endif %}">
+  {% if hint %}<p class="hint" id="{{ name }}-hint">{{ hint }}</p>{% endif %}
+  <p class="field-error" id="{{ name }}-error" data-testid="{{ name }}-error"></p>
+</div>
+{% endmacro %}

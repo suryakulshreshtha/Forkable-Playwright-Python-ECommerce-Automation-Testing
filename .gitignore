@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Local settings and secrets: never commit these
+.env
+playwright/.auth/
+
+# Your own experiments (exercises suggest a scratch/ folder)
+scratch/
+recorded_test.py
+
+# Test output
+test-results/
+reports/
+report*.html
+report*.xml
+.pytest_cache/
+.ruff_cache/
+allure-results/
+allure-report/
+*-actual.png
+*-diff.png
+
+# Visual baselines depend on the operating system, the browser build and the fonts
+# installed, so a baseline made on one machine fails on another. Each machine makes
+# its own on the first run. A real project commits baselines made in ITS CI
+# environment instead: see course/06-advanced-playwright/19-*.md, section 5.
+__snapshots__/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
