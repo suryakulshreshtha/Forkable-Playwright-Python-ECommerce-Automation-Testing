@@ -13,7 +13,7 @@ pytest-rerunfailures==16.7     # rerun a failed test:    pytest --reruns 1
 pytest-html==4.2.0             # one-file HTML report:   pytest --html=report.html
 
 # --- test data, configuration, images, accessibility ---
-Faker==40.54.0                 # realistic names and addresses
+Faker==40.63.0                 # realistic names and addresses
 python-dotenv==1.2.4           # reads settings from a .env file
 pillow==13.0.0                 # screenshot comparison (Module 19)
 axe-playwright-python==0.1.8   # automated accessibility checks (Module 19)
