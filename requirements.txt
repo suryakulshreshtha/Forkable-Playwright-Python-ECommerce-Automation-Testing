@@ -22,4 +22,4 @@ axe-playwright-python==0.1.8   # automated accessibility checks (Module 19)
 Flask==3.1.3
 
 # --- code quality ---
-ruff==0.17.5                   # linter and formatter
+ruff==0.17.6                   # linter and formatter
