@@ -3,7 +3,7 @@
 # Then download the browsers:  python -m playwright install
 
 # --- browser automation and the test runner ---
-playwright==1.65.2
+playwright==1.65.3
 pytest==9.2.0
 pytest-playwright==0.10.0      # glue: the page/context/browser fixtures and CLI flags
 
