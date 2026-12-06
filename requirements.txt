@@ -16,7 +16,7 @@ pytest-html==4.2.0             # one-file HTML report:   pytest --html=report.ht
 Faker==40.54.0                 # realistic names and addresses
 python-dotenv==1.2.4           # reads settings from a .env file
 pillow==13.0.0                 # screenshot comparison (Module 19)
-axe-playwright-python==0.1.8   # automated accessibility checks (Module 19)
+axe-playwright-python==0.1.10   # automated accessibility checks (Module 19)
 
 # --- the demo store under test ---
 Flask==3.1.3
