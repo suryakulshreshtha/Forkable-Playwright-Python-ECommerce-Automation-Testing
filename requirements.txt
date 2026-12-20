@@ -8,7 +8,7 @@ pytest==9.2.0
 pytest-playwright==0.10.0      # glue: the page/context/browser fixtures and CLI flags
 
 # --- running faster, retrying, reporting (Module 21) ---
-pytest-xdist==3.8.0            # run tests in parallel:  pytest -n auto
+pytest-xdist==3.9.0            # run tests in parallel:  pytest -n auto
 pytest-rerunfailures==16.7     # rerun a failed test:    pytest --reruns 1
 pytest-html==4.2.0             # one-file HTML report:   pytest --html=report.html
 
