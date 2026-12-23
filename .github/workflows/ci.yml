@@ -39,8 +39,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip # reuse downloaded packages between runs, keyed on requirements.txt
@@ -55,15 +57,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
       - run: python -m pip install -r requirements.txt
       - name: Run unit and API tests
-        run: pytest -m "unit or api" -n auto -rR --junitxml=report-fast.xml
-      - uses: actions/upload-artifact@v7
+        run: pytest -m "unit or api" -n auto -rR --junitxml=report-fast.xml --cov --cov-report=term
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }} # keep the evidence of a failed run too
         with:
           name: fast-tier-report
@@ -82,23 +86,31 @@ jobs:
         # One browser on pushes and pull requests; all three at night.
         browser: ${{ github.event_name == 'schedule' && fromJSON('["chromium", "firefox", "webkit"]') || fromJSON('["chromium"]') }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
       - run: python -m pip install -r requirements.txt
+      # The browser name reaches the shell through an environment variable, never
+      # pasted into the script, so no value can ever be run as code.
       - name: Install the browser and its system libraries
-        run: python -m playwright install --with-deps ${{ matrix.browser }}
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: python -m playwright install --with-deps "$BROWSER"
       - name: Run the browser tests
         # One retry, only for timeouts (which can be transient), and every retry is listed (-rR).
+        env:
+          BROWSER: ${{ matrix.browser }}
         run: >
           pytest -m ui -n auto
-          --browser ${{ matrix.browser }}
+          --browser "$BROWSER"
           --reruns 1 --only-rerun TimeoutError -rR
-          --junitxml=report-${{ matrix.browser }}.xml
-          --html=report-${{ matrix.browser }}.html --self-contained-html
-      - uses: actions/upload-artifact@v7
+          --junitxml="report-$BROWSER.xml"
+          --html="report-$BROWSER.html" --self-contained-html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: ui-${{ matrix.browser }}
@@ -120,13 +132,22 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
       - run: python -m pip install -r requirements.txt
-      - run: pytest -m "unit or api" -n auto -rR
+      - name: Run unit and API tests
+        run: pytest -m "unit or api" -n auto -rR --junitxml=report-portability.xml
+      # A job log needs a GitHub sign-in to read, even on a public repository, but
+      # annotations show on the run's page for everyone. This puts each failure
+      # there, so a failure that happens only on one OS can be fixed without the log.
+      - name: Show failures as annotations
+        if: failure()
+        run: python scripts/junit_annotations.py report-portability.xml
 
   # ---------------------------------------------------------------- 5. does the suite have teeth?
   defect-matrix:
@@ -136,8 +157,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip

@@ -55,3 +55,16 @@ select = ["E", "W", "F", "I", "B", "UP", "SIM", "PT"]
 [tool.ruff.lint.per-file-ignores]
 # The Python-essentials lesson shows some things the long way round on purpose.
 "tests/m04_python_essentials/*" = ["SIM", "UP", "B"]
+
+[tool.coverage.run]
+# What `pytest --cov` measures: the store under test and the test framework.
+source = ["store", "framework"]
+
+[tool.coverage.report]
+# CI measures the fast tier (unit and API tests). That tier covered 71.3% when
+# coverage was first measured; the page objects and store/web.py are exercised by
+# the browser tier instead, in separate jobs. The floor sits one point below the
+# measurement so a platform difference can't fail the build, while a real drop
+# does. Raise it as tests are added; never lower it to turn a red build green.
+fail_under = 70
+show_missing = true

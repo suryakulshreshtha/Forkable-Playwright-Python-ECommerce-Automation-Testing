@@ -36,3 +36,8 @@ __snapshots__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Coverage data from pytest --cov
+.coverage
+.coverage.*
+htmlcov/
